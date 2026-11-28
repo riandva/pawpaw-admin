@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../config/admin_theme.dart';
 import '../controllers/admin_dashboard_controller.dart';
@@ -12,6 +13,7 @@ import 'payouts/payouts_management_view.dart';
 import 'transactions/transactions_management_view.dart';
 import 'users/users_management_view.dart';
 import 'adopt_packages/adopt_packages_view.dart';
+import 'curation/post_curation_view.dart';
 
 class AdminMainScreen extends StatelessWidget {
   const AdminMainScreen({super.key});
@@ -57,6 +59,8 @@ class AdminMainScreen extends StatelessWidget {
                             return const PayoutsManagementView();
                           case AdminMenuTab.adoptPackages:
                             return const AdoptPackagesView();
+                          case AdminMenuTab.postCuration:
+                            return const PostCurationView();
                           case AdminMenuTab.customerCareUser:
                             return const CustomerCareView(initialCategory: 'customer-care');
                           case AdminMenuTab.customerCarePartner:
@@ -84,49 +88,16 @@ class AdminMainScreen extends StatelessWidget {
         children: [
           // Brand Logo
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-            child: Row(
-              mainAxisAlignment: isCollapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: AdminTheme.primary,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Text('🐾', style: TextStyle(fontSize: 22)),
-                ),
-                if (!isCollapsed) ...[
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'PawPaw Console',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.5,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          'Admin & Operations',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.6),
-                            fontSize: 11,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
+            padding: EdgeInsets.symmetric(
+              horizontal: isCollapsed ? 10 : 20,
+              vertical: 22,
+            ),
+            alignment: Alignment.center,
+            child: SvgPicture.asset(
+              'assets/icons/ic_logo_text.svg',
+              height: isCollapsed ? 18 : 36,
+              fit: BoxFit.contain,
+              semanticsLabel: 'PawPaw Logo',
             ),
           ),
           const Divider(color: Color(0xFF334155), height: 1),
@@ -196,6 +167,15 @@ class AdminMainScreen extends StatelessWidget {
                     isSelected: current == AdminMenuTab.adoptPackages,
                     isCollapsed: isCollapsed,
                     onTap: () => controller.switchTab(AdminMenuTab.adoptPackages),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.fact_check_outlined,
+                    activeIcon: Icons.fact_check_rounded,
+                    label: 'Kurasi Posting',
+                    isSelected: current == AdminMenuTab.postCuration,
+                    isCollapsed: isCollapsed,
+                    badgeCount: controller.pendingCurationCount.value,
+                    onTap: () => controller.switchTab(AdminMenuTab.postCuration),
                   ),
                   _buildMenuItem(
                     icon: Icons.chat_bubble_outline_rounded,

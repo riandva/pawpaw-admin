@@ -40,6 +40,27 @@ class AdminTheme {
   static const Color textSecondary = Color(0xFF64748B);
   static const Color textMuted = Color(0xFF94A3B8);
 
+  static TextTheme _plusJakartaSansTextTheme([TextTheme? base]) {
+    final t = base ?? ThemeData.light().textTheme;
+    return TextTheme(
+      displayLarge: GoogleFonts.plusJakartaSans(textStyle: t.displayLarge),
+      displayMedium: GoogleFonts.plusJakartaSans(textStyle: t.displayMedium),
+      displaySmall: GoogleFonts.plusJakartaSans(textStyle: t.displaySmall),
+      headlineLarge: GoogleFonts.plusJakartaSans(textStyle: t.headlineLarge),
+      headlineMedium: GoogleFonts.plusJakartaSans(textStyle: t.headlineMedium),
+      headlineSmall: GoogleFonts.plusJakartaSans(textStyle: t.headlineSmall),
+      titleLarge: GoogleFonts.plusJakartaSans(textStyle: t.titleLarge),
+      titleMedium: GoogleFonts.plusJakartaSans(textStyle: t.titleMedium),
+      titleSmall: GoogleFonts.plusJakartaSans(textStyle: t.titleSmall),
+      bodyLarge: GoogleFonts.plusJakartaSans(textStyle: t.bodyLarge),
+      bodyMedium: GoogleFonts.plusJakartaSans(textStyle: t.bodyMedium),
+      bodySmall: GoogleFonts.plusJakartaSans(textStyle: t.bodySmall),
+      labelLarge: GoogleFonts.plusJakartaSans(textStyle: t.labelLarge),
+      labelMedium: GoogleFonts.plusJakartaSans(textStyle: t.labelMedium),
+      labelSmall: GoogleFonts.plusJakartaSans(textStyle: t.labelSmall),
+    );
+  }
+
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
@@ -52,7 +73,7 @@ class AdminTheme {
         secondary: brandDark,
         surface: surface,
       ),
-      textTheme: GoogleFonts.plusJakartaSansTextTheme(),
+      textTheme: _plusJakartaSansTextTheme(),
       cardTheme: CardThemeData(
         color: surface,
         elevation: 0,

@@ -15,6 +15,7 @@ enum AdminMenuTab {
   commissions,
   payouts,
   adoptPackages,
+  postCuration,
   customerCareUser,
   customerCarePartner,
 }
@@ -33,6 +34,7 @@ class AdminDashboardController extends GetxController {
   final RxList<TransactionModel> transactions = <TransactionModel>[].obs;
   final RxList<PayoutModel> payouts = <PayoutModel>[].obs;
   final Rxn<RevenueAnalytics> analytics = Rxn<RevenueAnalytics>();
+  final RxInt pendingCurationCount = 0.obs;
 
   // Filter & Search
   final RxString userSearchQuery = ''.obs;
@@ -105,6 +107,8 @@ class AdminDashboardController extends GetxController {
         _api.getTransactions(),
         _api.getPayouts(),
         _api.getRevenueAnalytics(),
+        _api.getAdoptPostsForCuration(filter: 'verify'),
+        _api.getLostPostsForCuration(filter: 'verify'),
       ]);
 
       users.value = results[0] as List<UserModel>;
@@ -112,9 +116,22 @@ class AdminDashboardController extends GetxController {
       transactions.value = results[2] as List<TransactionModel>;
       payouts.value = results[3] as List<PayoutModel>;
       analytics.value = results[4] as RevenueAnalytics;
+      final pendingAdopt = results[5] as List<CuratedPostModel>;
+      final pendingLost = results[6] as List<CuratedPostModel>;
+      pendingCurationCount.value = pendingAdopt.length + pendingLost.length;
     } finally {
       isLoading.value = false;
     }
+  }
+
+  Future<void> refreshPendingCurationCount() async {
+    try {
+      final results = await Future.wait([
+        _api.getAdoptPostsForCuration(filter: 'verify'),
+        _api.getLostPostsForCuration(filter: 'verify'),
+      ]);
+      pendingCurationCount.value = results[0].length + results[1].length;
+    } catch (_) {}
   }
 
   void switchTab(AdminMenuTab tab) {

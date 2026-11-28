@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/constants.dart';
@@ -351,6 +352,80 @@ class AdminApi {
       return res.statusCode == 200;
     } catch (e) {
       debugPrint('[AdminApi] deleteAdoptPackage error: $e');
+      return false;
+    }
+  }
+
+  Future<Uint8List?> downloadTransactionInvoicePdf(String transactionId) async {
+    try {
+      final res = await _client.dio.get<List<int>>(
+        'admin/transactions/$transactionId/invoice',
+        options: Options(responseType: ResponseType.bytes),
+      );
+      if (res.statusCode == 200 && res.data != null) {
+        return Uint8List.fromList(res.data!);
+      }
+    } catch (e) {
+      debugPrint('[AdminApi] downloadTransactionInvoicePdf error: $e');
+    }
+    return null;
+  }
+
+  Future<List<CuratedPostModel>> _getPostsForCuration(
+    String postType, {
+    String? filter,
+    String? search,
+  }) async {
+    try {
+      final query = <String, dynamic>{};
+      if (filter != null && filter.isNotEmpty) query['filter'] = filter;
+      if (search != null && search.trim().isNotEmpty) query['search'] = search.trim();
+
+      final res = await _client.get('admin/$postType', queryParameters: query);
+      if (res.statusCode == 200 && res.data['data'] != null) {
+        final list = res.data['data'] as List<dynamic>;
+        return list
+            .map((e) => CuratedPostModel.fromJson(e as Map<String, dynamic>, postType: postType))
+            .toList();
+      }
+    } catch (e) {
+      debugPrint('[AdminApi] _getPostsForCuration($postType) error: $e');
+    }
+    return [];
+  }
+
+  Future<List<CuratedPostModel>> getAdoptPostsForCuration({String? filter, String? search}) {
+    return _getPostsForCuration('adopt', filter: filter, search: search);
+  }
+
+  Future<List<CuratedPostModel>> getLostPostsForCuration({String? filter, String? search}) {
+    return _getPostsForCuration('lost', filter: filter, search: search);
+  }
+
+  Future<bool> curatePost({
+    required String postType,
+    required String id,
+    required String action,
+    String? reason,
+  }) async {
+    try {
+      final res = await _client.patch('admin/$postType/$id/curate', data: {
+        'action': action,
+        if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+      });
+      return res.statusCode == 200;
+    } catch (e) {
+      debugPrint('[AdminApi] curatePost error: $e');
+      return false;
+    }
+  }
+
+  Future<bool> deleteCuratedPost({required String postType, required String id}) async {
+    try {
+      final res = await _client.delete('admin/$postType/$id');
+      return res.statusCode == 200;
+    } catch (e) {
+      debugPrint('[AdminApi] deleteCuratedPost error: $e');
       return false;
     }
   }

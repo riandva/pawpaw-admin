@@ -456,3 +456,111 @@ class AdoptPackageModel {
   }
 }
 
+class CuratedPostModel {
+  final String id;
+  final String postType; // 'adopt' | 'lost'
+  final bool? isLost;
+  final String name;
+  final String desc;
+  final String petRace;
+  final String petTypeName;
+  final String genderName;
+  final String status;
+  final double price;
+  final bool isFree;
+  final String city;
+  final String address;
+  final String ownerName;
+  final String ownerEmail;
+  final String phone;
+  final String whatsapp;
+  final String? mainImageUrl;
+  final List<String> allImages;
+  final String? rejectionReason;
+  final List<String> moderationFlags;
+  final List<String> moderationReasons;
+  final DateTime createdAt;
+
+  CuratedPostModel({
+    required this.id,
+    required this.postType,
+    this.isLost,
+    required this.name,
+    required this.desc,
+    required this.petRace,
+    required this.petTypeName,
+    required this.genderName,
+    required this.status,
+    required this.price,
+    required this.isFree,
+    required this.city,
+    required this.address,
+    required this.ownerName,
+    required this.ownerEmail,
+    required this.phone,
+    required this.whatsapp,
+    this.mainImageUrl,
+    required this.allImages,
+    this.rejectionReason,
+    required this.moderationFlags,
+    required this.moderationReasons,
+    required this.createdAt,
+  });
+
+  factory CuratedPostModel.fromJson(Map<String, dynamic> json, {required String postType}) {
+    final images = <String>[];
+    String? mainUrl;
+    if (json['image'] is Map && json['image']['url'] != null) {
+      final url = json['image']['url'].toString().trim();
+      if (url.isNotEmpty) {
+        mainUrl = url;
+        images.add(url);
+      }
+    }
+    if (json['otherImage'] is List) {
+      for (final img in json['otherImage'] as List<dynamic>) {
+        if (img is Map && img['url'] != null) {
+          final url = img['url'].toString().trim();
+          if (url.isNotEmpty && !images.contains(url)) {
+            images.add(url);
+          }
+        }
+      }
+    }
+
+    final loc = json['location'] is Map ? json['location'] as Map<String, dynamic> : const <String, dynamic>{};
+    final user = json['user'] is Map ? json['user'] as Map<String, dynamic> : const <String, dynamic>{};
+    final petType = json['petType'] is Map ? json['petType'] as Map<String, dynamic> : const <String, dynamic>{};
+    final gender = json['gender'] is Map ? json['gender'] as Map<String, dynamic> : const <String, dynamic>{};
+    final mod = json['moderation'] is Map ? json['moderation'] as Map<String, dynamic> : const <String, dynamic>{};
+
+    return CuratedPostModel(
+      id: (json['_id'] ?? json['id'] ?? '').toString(),
+      postType: postType,
+      isLost: json['isLost'] is bool ? json['isLost'] as bool : null,
+      name: (json['name'] ?? '').toString(),
+      desc: (json['desc'] ?? '').toString(),
+      petRace: (json['petRace'] ?? '').toString(),
+      petTypeName: (petType['name'] ?? petType['type'] ?? '-').toString(),
+      genderName: (gender['name'] ?? '-').toString(),
+      status: (json['status'] ?? 'verify').toString(),
+      price: (json['price'] is num) ? (json['price'] as num).toDouble() : 0.0,
+      isFree: json['isFree'] == true,
+      city: (loc['city'] ?? '-').toString(),
+      address: (loc['address'] ?? loc['city'] ?? '-').toString(),
+      ownerName: (user['name'] ?? 'Pengguna').toString(),
+      ownerEmail: (user['email'] ?? '-').toString(),
+      phone: (json['phone'] ?? '').toString(),
+      whatsapp: (json['whatsapp'] ?? '').toString(),
+      mainImageUrl: mainUrl,
+      allImages: images,
+      rejectionReason: json['rejectionReason']?.toString(),
+      moderationFlags: (mod['flags'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const [],
+      moderationReasons: (mod['reasons'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const [],
+      createdAt: json['createdAt'] != null
+          ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
+          : DateTime.now(),
+    );
+  }
+}
+
